@@ -1,13 +1,15 @@
 import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 interface Board {
-  name: string;
+  title: string;
   id: number;
-  Tasks: Task[];
+  Bugs: Bug[];
 }
 
-interface Task {
-  name: string;
+interface Bug {
+  title: string;
   id: number;
   description: string;
   status: string;
@@ -16,26 +18,27 @@ interface Task {
   deadline?: Date;
   completedAt?: string;
   resolution?: string;
+  category?: string;
 }
 
 @Component({
-  imports: [],
+  imports: [CommonModule, FormsModule],
   selector: 'app-scrum-board',
   styleUrl: './scrum-board.css',
   templateUrl: './scrum-board.html',
 })
 
-export class ScrumBoard {
+export class ScrumBoard { 
  
-  tasks: Task[] = [
-    {id: 1, name: 'Task 1', description: 'Description for Task 1', status: 'To Do', severity: 'High', priority: 'Medium'},
-    {id: 2, name: 'Task 2', description: 'Description for Task 2', status: 'Open', severity: 'Medium', priority: 'High'},
-    {id: 3, name: 'Task 3', description: 'Description for Task 3', status: 'Closed', severity: 'Low', priority: 'Low', deadline: new Date('2023-12-31'), completedAt: '2023-12-15', resolution: 'Task completed successfully'},
+  Bugs: Bug[] = [
+    {id: 1, title: 'Bug 1', description: 'Description for Bug 1', status: 'To Do', severity: 'High', priority: 'Medium'},
+    {id: 2, title: 'Bug 2', description: 'Description for Bug 2', status: 'Open', severity: 'Medium', priority: 'High'},
+    {id: 3, title: 'Bug 3', description: 'Description for Bug 3', status: 'Closed', severity: 'Low', priority: 'Low', deadline: new Date('2023-12-31'), completedAt: '2023-12-15', resolution: 'Bug completed successfully'},
   ];
 
   boards: Board[] = [
-    {id: 1, name: 'Board 1', Tasks: this.tasks},
-    {id: 2, name: 'Board 2', Tasks: []},
+    {id: 1, title: 'Board 1', Bugs: this.Bugs},
+    {id: 2, title: 'Board 2', Bugs: []},
   ];
 
   priorities: string[] = ['Low', 'Medium', 'High'];
@@ -43,9 +46,9 @@ export class ScrumBoard {
   statuses: string[] = ['To Do', 'Closed', 'Open', 'Resolved'];
   resolutions: string[] = ['Fixed', "Won't Fix", 'Duplicate', 'Incomplete', 'Cannot Reproduce', 'FAD', 'Fixed indirectly'];
 
-  newTask: Task = {
+  newBug: Bug = {
     id: 0,
-    name: '',
+    title: '',
     description: '',
     status: 'To Do',
     severity: 'Medium',
@@ -53,47 +56,112 @@ export class ScrumBoard {
     resolution: '',
   };
 
-  filteredTasks: Task[] = [...this.tasks];
+  filteredBugs: Bug[] = [...this.Bugs];
   filterStatus: string = '';
   filterSeverity: string = '';
   filterPriority: string = '';
   isCompletedFilter: boolean = true;
 
 
-  getPendingTasks(): Task[] {
-    return this.tasks.filter(task => task.status !== 'Closed');
+  getPendingBugsCount(): number {
+    return this.Bugs.filter(Bug => Bug.status !== 'Closed').length;
   }
 
-  getCompletedTasks(): Task[] {
-    return this.tasks.filter(task => task.status === 'Closed');
+  getCompletedBugsCount(): number {
+    return this.Bugs.filter(Bug => Bug.status === 'Closed').length;
   }
 
-  getOverdueTasks(): Task[] {
+  getOverdueBugsCount(): number {
     const currentDate = new Date();
-    return this.tasks.filter(task => task.deadline && new Date(task.deadline) < currentDate && task.status !== 'Closed');
+    return this.Bugs.filter(Bug => Bug.deadline && new Date(Bug.deadline) < currentDate && Bug.status !== 'Closed').length;
   }
 
-  addTask(): void {
-    if (this.newTask.name.trim() && this.newTask.description.trim()) {
-      const newTask: Task = {
-        ...this.newTask,
-        id: this.tasks.length + 1,
+  addBug(): void {
+    if (this.newBug.title.trim()) {
+      const newBug: Bug = {
+        ...this.newBug,
+        id: this.Bugs.length + 1,
       };
-      this.tasks.push(newTask);
-      this.filteredTasks = [...this.tasks];
-      this.resetNewTask();
+      this.Bugs.push(newBug);
+      this.filteredBugs = [...this.Bugs];
+      this.resetNewBug();
+      
     }
   }
 
-  resetNewTask(): void {
-    this.newTask = {
+  resetNewBug(): void {
+    this.newBug = {
       id: 0,
-      name: '',
+      title: '',
       description: '',
       status: 'To Do',
       severity: 'Average',
       priority: 'Medium',
       resolution: '',
     };
+  }
+
+  getCompletionRate(): number {
+    const totalBugs = this.Bugs.length;
+    const completedBugs = this.Bugs.filter(Bug => Bug.status === 'Closed').length;
+    return totalBugs > 0 ? (completedBugs / totalBugs) * 100 : 0;
+  }
+
+  getProductivityLevel() : string {
+    if (this.getCompletionRate() >= 80) {
+      return 'High';
+    } else if (this.getCompletionRate() >= 50) {
+      return 'Medium';
+    } else {
+      return 'Low';
+    }
+  }
+
+  showCompleted(): Bug[] {
+    if (this.isCompletedFilter) {
+      return this.Bugs.filter(Bug => Bug.status === 'Closed');
+    } else {
+      return this.Bugs.filter(Bug => Bug.status !== 'Closed');
+    }
+  }
+
+  onFieldFocus(field: string): void {
+    console.log(`Field ${field} focused`);
+  }
+
+  onFieldBlur(field: string): void {
+    console.log(`Field ${field} blurred`);
+  }
+
+  clearForm() {
+    this.resetNewBug();
+  }
+
+  deleteBug(BugId: number): void {
+    this.Bugs = this.Bugs.filter(Bug => Bug.id !== BugId);
+    this.filteredBugs = [...this.Bugs];
+  }
+
+  isOverdue(Bug: Bug): boolean {
+    const currentDate = new Date();
+    return Bug.deadline ? new Date(Bug.deadline) < currentDate && Bug.status !== 'Closed' : false;
+  }
+
+  toggleBugComplete(BugId: number): void {
+    const Bug = this.Bugs.find(t => t.id === BugId);
+    if (Bug) {
+      Bug.status = Bug.status === 'Closed' ? 'To Do' : 'Closed';
+      Bug.completedAt = Bug.status === 'Closed' ? new Date().toISOString() : undefined;
+    }
+  }
+
+  getFilteredBugs(): Bug[] {
+    return this.Bugs.filter(Bug => {
+      const matchesStatus = this.filterStatus === '' || Bug.status === this.filterStatus;
+      const matchesSeverity = this.filterSeverity === '' || Bug.severity === this.filterSeverity;
+      const matchesPriority = this.filterPriority === '' || Bug.priority === this.filterPriority;
+      const matchesCompletion = this.isCompletedFilter ? Bug.status === 'Closed' : Bug.status !== 'Closed';
+      return matchesStatus && matchesSeverity && matchesPriority && matchesCompletion;
+    });
   }
 }

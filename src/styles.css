@@ -1,1 +1,42 @@
-/* You can add global styles to this file, and also import other style files */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #0b0b0d;
+  scrollbar-width: thin;
+  scrollbar-color: #6b7280 transparent;
+}
+
+/* Remove the white top/bottom arrow buttons */
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  background: transparent;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Gray rectangle thumb (hidden by default) */
+::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 0;
+}
+
+/* Show while scrolling (toggled by JS below) */
+html.is-scrolling::-webkit-scrollbar-thumb,
+html.is-scrolling body::-webkit-scrollbar-thumb {
+  background: #6b7280;
+}
+
+/* Optional: show on hover too */
+::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
