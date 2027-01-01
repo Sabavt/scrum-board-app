@@ -14,7 +14,7 @@ interface Bug {
   description: string;
   status: string;
   severity: string;
-  priority: string; 
+  priority: string;
   deadline?: Date;
   completedAt?: string;
   resolution?: string;
@@ -28,17 +28,13 @@ interface Bug {
   templateUrl: './scrum-board.html',
 })
 
-export class ScrumBoard { 
- 
-  Bugs: Bug[] = [
-    {id: 1, title: 'Bug 1', description: 'Description for Bug 1', status: 'To Do', severity: 'High', priority: 'Medium'},
-    {id: 2, title: 'Bug 2', description: 'Description for Bug 2', status: 'Open', severity: 'Medium', priority: 'High'},
-    {id: 3, title: 'Bug 3', description: 'Description for Bug 3', status: 'Closed', severity: 'Low', priority: 'Low', deadline: new Date('2023-12-31'), completedAt: '2023-12-15', resolution: 'Bug completed successfully'},
-  ];
+export class ScrumBoard {
+
+
+  Bugs: Bug[] = [];
 
   boards: Board[] = [
-    {id: 1, title: 'Board 1', Bugs: this.Bugs},
-    {id: 2, title: 'Board 2', Bugs: []},
+    { id: 1, title: 'Board 1', Bugs: this.Bugs }
   ];
 
   priorities: string[] = ['Low', 'Medium', 'High'];
@@ -60,7 +56,7 @@ export class ScrumBoard {
   filterStatus: string = '';
   filterSeverity: string = '';
   filterPriority: string = '';
-  isCompletedFilter: boolean = true;
+  isCompletedFilter: boolean = false;
 
 
   getPendingBugsCount(): number {
@@ -77,6 +73,10 @@ export class ScrumBoard {
   }
 
   addBug(): void {
+    if (!this.newBug.title.trim() || !this.newBug.deadline || !this.newBug.priority || !this.newBug.severity || !this.newBug.status) {
+      alert('Please fill in all required fields.');
+      return;
+    }
     if (this.newBug.title.trim()) {
       const newBug: Bug = {
         ...this.newBug,
@@ -85,7 +85,7 @@ export class ScrumBoard {
       this.Bugs.push(newBug);
       this.filteredBugs = [...this.Bugs];
       this.resetNewBug();
-      
+
     }
   }
 
@@ -107,7 +107,7 @@ export class ScrumBoard {
     return totalBugs > 0 ? (completedBugs / totalBugs) * 100 : 0;
   }
 
-  getProductivityLevel() : string {
+  getProductivityLevel(): string {
     if (this.getCompletionRate() >= 80) {
       return 'High';
     } else if (this.getCompletionRate() >= 50) {
@@ -117,20 +117,19 @@ export class ScrumBoard {
     }
   }
 
-  showCompleted(): Bug[] {
-    if (this.isCompletedFilter) {
-      return this.Bugs.filter(Bug => Bug.status === 'Closed');
-    } else {
-      return this.Bugs.filter(Bug => Bug.status !== 'Closed');
-    }
-  }
-
   onFieldFocus(field: string): void {
     console.log(`Field ${field} focused`);
   }
 
   onFieldBlur(field: string): void {
     console.log(`Field ${field} blurred`);
+  }
+
+  onFilterChange($event: Event) {
+    const checkbox = $event.target as HTMLInputElement;
+    this.isCompletedFilter = checkbox.checked;
+    this.filteredBugs = this.getFilteredBugs();
+    console.log(checkbox.checked ? 'Filtering to show only completed bugs' : 'Showing all bugs');
   }
 
   clearForm() {
@@ -156,6 +155,12 @@ export class ScrumBoard {
   }
 
   getFilteredBugs(): Bug[] {
+    console.log('Filtering bugs with:', {
+      filterStatus: this.filterStatus,
+      filterSeverity: this.filterSeverity,
+      filterPriority: this.filterPriority,
+      isCompletedFilter: this.isCompletedFilter
+    });
     return this.Bugs.filter(Bug => {
       const matchesStatus = this.filterStatus === '' || Bug.status === this.filterStatus;
       const matchesSeverity = this.filterSeverity === '' || Bug.severity === this.filterSeverity;

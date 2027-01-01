@@ -1,243 +1,241 @@
 <div class="scrum-board-container">
 
- <!-- header section starts -->
- <div class="header-section">
-  <h1>Scrum Board</h1>
-  <p class="header-subtitle">Developer: Saba Kbiladze</p>
- </div>
- <!-- header section ends -->
+    <!-- header section starts -->
+    <div class="header-section">
+        <h1>Scrum Board</h1>
+        <p class="header-subtitle">Developer: Saba Kbiladze</p>
+    </div>
+    <!-- header section ends -->
 
- <!-- Statistics Cards starts -->
- <div class="stats-container">
-  <div class="stat-card">
-   <div class="stat-label">Total Bugs</div>
-   <div class="stat-value">{{getFilteredBugs().length}}</div>
-  </div>
+    <!-- Statistics Cards starts -->
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-label">Total Bugs</div>
+            <div class="stat-value">{{getFilteredBugs().length}}</div>
+        </div>
 
-  <div class="stat-card">
-   <div class="stat-label">Completed</div>
-   <div class="stat-value">{{getCompletedBugsCount()}}</div>
-  </div>
+        <div class="stat-card">
+            <div class="stat-label">Completed</div>
+            <div class="stat-value">{{getCompletedBugsCount()}}</div>
+        </div>
 
-  <div class="stat-card">
-   <div class="stat-label">Pending</div>
-   <div class="stat-value">{{getPendingBugsCount()}}</div>
-  </div>
+        <div class="stat-card">
+            <div class="stat-label">Pending</div>
+            <div class="stat-value">{{getPendingBugsCount()}}</div>
+        </div>
 
-  <div class="stat-card">
-   <div class="stat-label">Overdue</div>
-   <div class="stat-value">{{getOverdueBugsCount()}}</div>
-  </div>
+        <div class="stat-card">
+            <div class="stat-label">Overdue</div>
+            <div class="stat-value">{{getOverdueBugsCount()}}</div>
+        </div>
 
-  <div class="stat-card">
-   <div class="stat-label">Completion Rate</div>
-   <div class="stat-value" [style.color]="getCompletionRate() > 70 ? '#0f7a55' : getCompletionRate() > 40 ? '#a85d00' : '#c62f35'">
-    {{getCompletionRate().toFixed(1)}}%
-   </div>
-  </div>
- </div>
- <!-- Statistics Cards ends -->
+        <div class="stat-card">
+            <div class="stat-label">Completion Rate</div>
+            <div class="stat-value"
+                [style.color]="getCompletionRate() > 70 ? '#0f7a55' : getCompletionRate() > 40 ? '#a85d00' : '#c62f35'">
+                {{getCompletionRate().toFixed(1)}}%
+            </div>
+        </div>
+    </div>
+    <!-- Statistics Cards ends -->
 
- <!-- Quick Actions bar starts -->
- <div class="quick-actions">
-  <select class="filter-dropdown" aria-label="Filter by status" [(ngModel)]="filterStatus">
-   <option value="all">All Status</option>
-   @for (status of statuses; track status)
-   {
-    <option [value]="status">{{status}}</option>
-   }
-  </select>
+    <!-- Quick Actions bar starts -->
+    <div class="quick-actions">
+        <select class="filter-dropdown" aria-label="Filter by status" [(ngModel)]="filterStatus">
+            <option value="all">All Status</option>
+            @for (status of statuses; track status)
+            {
+            <option [value]="status">{{status}}</option>
+            }
+        </select>
 
-  <select class="filter-dropdown" aria-label="Filter by severity" [(ngModel)]="filterSeverity">
-   <option value="all">All Severities</option>
-   @for (severity of severities; track severity)
-   {
-    <option [value]="severity">{{severity}}</option>
-   } 
-  </select>
+        <select class="filter-dropdown" aria-label="Filter by severity" [(ngModel)]="filterSeverity">
+            <option value="all">All Severities</option>
+            @for (severity of severities; track severity)
+            {
+            <option [value]="severity">{{severity}}</option>
+            }
+        </select>
 
-  <select class="filter-dropdown" aria-label="Filter by priority" [(ngModel)]="filterPriority">
-   <option value="all">All Priorities</option>
-   @for (priority of priorities; track priority)
-   {
-    <option [value]="priority">{{priority}}</option>
-   }
-  </select>
+        <select class="filter-dropdown" aria-label="Filter by priority" [(ngModel)]="filterPriority">
+            <option value="all">All Priorities</option>
+            @for (priority of priorities; track priority)
+            {
+            <option [value]="priority">{{priority}}</option>
+            }
+        </select>
+        <label style="display: flex; align-items: center; gap: 8px">
+            <input type="checkbox" [checked]="isCompletedFilter" (change)="onFilterChange($event)" />
+            Show Completed Bugs
+        </label>
+    </div>
+    <!-- Quick Actions bar ends -->
 
-  <label style="display: flex; align-items: center; gap: 8px" for="showCompletedBugs">
-   <input type="checkbox" [(ngModel)]="showCompleted" id="showCompletedBugs">
-   Show Completed Bugs
-  </label>
- </div>
- <!-- Quick Actions bar ends -->
+    <!-- Productivity alert starts -->
+    @switch (getProductivityLevel())
+    {
+    @case ('High')
+    {
+    <div class="alert alert-success">Outstanding productivity! Keep up the great work!</div>
+    }
+    @case ('Medium')
+    {
+    <div class="alert alert-warning">Your productivity could use a boost. Focus on completing Bugs!</div>
+    }
+    @case ('Low')
+    {
+    <div class="alert alert-danger">Time to get back on track! Start with small, easy Bugs.</div>
+    }
+    @default
+    {
+    <div class="alert alert-info">Keep tracking your Bugs!</div>
+    }
+    }
+    <!-- Productivity alert ends -->
 
- <!-- Productivity alert starts -->
- @switch (getProductivityLevel())
- {
-  @case ('High')
-  {
-   <div class="alert alert-success">Outstanding productivity! Keep up the great work!</div>
-  } 
-  @case ('Medium')
-  {
-   <div class="alert alert-warning">Your productivity could use a boost. Focus on completing Bugs!</div>
-  }
-  @case ('Low')
-  {
-   <div class="alert alert-danger">Time to get back on track! Start with small, easy Bugs.</div>
-  }
-  @default
-  {
-   <div class="alert alert-info">Keep tracking your Bugs!</div>
-  }
- }
- <!-- Productivity alert ends -->
+    <!-- Add Bug section starts -->
+    <div class="add-Bug-section">
+        <div class="add-Bug-header">
+            <h2>Add New Bug</h2>
+        </div>
 
- <!-- Add Bug section starts -->
- <div class="add-Bug-section">
-  <div class="add-Bug-header">
-   <h2>Add New Bug</h2>
-  </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="Bug-title">Title *</label>
+                <input id="Bug-title" type="text" [(ngModel)]="newBug.title" placeholder="Enter Bug title"
+                    name="Bug-title" required (focus)="onFieldFocus('title')" (blur)="onFieldBlur('title')" />
+            </div>
 
-  <div class="form-grid">
-   <div class="form-group">
-    <label for="Bug-title">Title *</label>
-    <input id="Bug-title" type="text" [(ngModel)]="newBug.title" 
-    placeholder="Enter Bug title" name="Bug-title" 
-    required (focus)="onFieldFocus('title')" 
-    (blur)="onFieldBlur('title')" 
-    />
-   </div>
+            <div class="form-group">
+                <label for="Bug-severity">Severity *</label>
+                <select id="Bug-severity" [(ngModel)]="newBug.severity" required>
+                    <option value="" disabled>Select Severity</option>
+                    @for (severity of severities; track severity)
+                    {
+                    <option [value]="severity">{{severity}}</option>
+                    }
+                </select>
+            </div>
 
-   <div class="form-group">
-    <label for="Bug-severity">Severity *</label>
-    <select id="Bug-severity" [(ngModel)]="newBug.severity" required>
-     <option value="" disabled>Select Severity</option>
-     @for (severity of severities; track severity)
-     {
-      <option [value]="severity">{{severity}}</option>
-     }
-    </select>
-   </div>
+            <div class="form-group">
+                <label for="Bug-priority">Priority</label>
+                <select id="Bug-priority" [(ngModel)]="newBug.priority">
+                    @for (priority of priorities; track priority)
+                    {
+                    <option [value]="priority">{{priority}}</option>
+                    }
+                </select>
+            </div>
 
-   <div class="form-group">
-    <label for="Bug-priority">Priority</label>
-    <select id="Bug-priority" [(ngModel)]="newBug.priority">
-     @for (priority of priorities; track priority)
-     {
-      <option [value]="priority">{{priority}}</option>
-     }
-    </select>
-   </div>
+            <div class="form-group">
+                <label for="Bug-due">Deadline *</label>
+                <input id="Bug-due" type="date" [(ngModel)]="newBug.deadline" required />
+            </div>
 
-   <div class="form-group">
-    <label for="Bug-due">Deadline *</label>
-    <input id="Bug-due" type="date" [(ngModel)]="newBug.deadline" required />
-   </div>
+            <div class="form-group">
+                <label for="Bug-status">Status</label>
+                <select id="Bug-status" [(ngModel)]="newBug.status">
+                    @for (status of statuses; track status)
+                    {
+                    <option [value]="status">{{status}}</option>
+                    }
+                </select>
+            </div>
 
-   <div class="form-group">
-    <label for="Bug-status">Status</label>
-    <select id="Bug-status" [(ngModel)]="newBug.status">
-     @for (status of statuses; track status)
-     {
-      <option [value]="status">{{status}}</option>
-     }
-    </select>
-   </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+                <label for="Bug-description">Description</label>
+                <textarea id="Bug-description" [(ngModel)]="newBug.description"
+                    placeholder="Enter Bug description (optional)"></textarea>
+            </div>
+        </div>
 
-   <div class="form-group" style="grid-column: 1 / -1;">
-    <label for="Bug-description">Description</label>
-    <textarea id="Bug-description" [(ngModel)]="newBug.description" placeholder="Enter Bug description (optional)"></textarea>
-   </div>
-  </div>
-
-  <div class="form-actions">
-   <button class="btn btn-primary" (click)="addBug()" 
-   [disabled]="!newBug.title || !newBug.severity || !newBug.deadline"
-    [title]="(!newBug.title || !newBug.severity || !newBug.deadline) ?
+        <div class="form-actions">
+            <button class="btn btn-primary" (click)="addBug()"
+                [disabled]="!newBug.title || !newBug.severity || !newBug.deadline" [title]="(!newBug.title || !newBug.severity || !newBug.deadline) ?
      'Please fill in required fields' 
     : 'Add new Bug'"> Add Bug </button>
-   <button class="btn btn-secondary" (click)="clearForm()">Clear</button>
-  </div>
- </div>
- <!-- Add Bug section ends -->
+            <button class="btn btn-secondary" (click)="clearForm()">Clear</button>
+        </div>
+    </div>
+    <!-- Add Bug section ends -->
 
- <!-- Board starts -->
- <div class="Bugs-section">
-  <div class="section-header">
-   <h2>Board</h2>
-   <span>Showing {{getFilteredBugs().length}} Bugs</span>
-  </div>
+    <!-- Board starts -->
+    <div class="Bugs-section">
+        <div class="section-header">
+            <h2>Board</h2>
+            <span>Showing {{getFilteredBugs().length}} Bugs</span>
+        </div>
 
-  @if (getFilteredBugs().length > 0)
-  {
-   <div class="board">
-    @for (status of statuses; track status)
-    {
-     <section class="board-column">
-      <h3 class="board-column-title" style="text-transform: capitalize">{{status}}</h3>
-
-      <div class="Bugs-list">
-       @for (Bug of getFilteredBugs(); track Bug.id; let idx = $index)
-       {
-        @if (Bug.status === status)
+        @if (getFilteredBugs().length > 0)
         {
-         <div class="Bug-item"
-          [class]="'priority-' + Bug.priority"
-          [class.Bug-completed]="Bug.status === 'completed'">
-          <div class="Bug-header">
-           <input type="checkbox" class="Bug-checkbox" aria-label="Mark complete" [checked]="Bug.status === 'completed'" (change)="toggleBugComplete(Bug.id)" />
-           <span class="Bug-number">#{{idx + 1}}</span>
-           <span class="Bug-title">{{Bug.title}}</span>
-          </div>
+        <div class="board">
+            @for (status of statuses; track status)
+            {
+            <section class="board-column">
+                <h3 class="board-column-title" style="text-transform: capitalize">{{status}}</h3>
 
-          <div class="Bug-content">
-           @if (Bug.description)
-           {
-            <p class="Bug-description">{{Bug.description}}</p>
-           }
+                <div class="Bugs-list">
+                    @for (Bug of getFilteredBugs(); track Bug.id; let idx = $index)
+                    {
+                    @if (Bug.status === status)
+                    {
+                    <div class="Bug-item" [class]="'priority-' + Bug.priority"
+                        [class.Bug-completed]="Bug.status === 'completed'">
+                        <div class="Bug-header">
+                            <input type="checkbox" class="Bug-checkbox" aria-label="Mark complete"
+                                [checked]="Bug.status === 'completed'" (change)="toggleBugComplete(Bug.id)" />
+                            <span class="Bug-number">#{{idx + 1}}</span>
+                            <span class="Bug-title">{{Bug.title}}</span>
+                        </div>
 
-           <div class="Bug-meta">
-            <span [class]="'category-tag category-' + Bug.category">{{Bug.category}}</span>
-            <span [class]="'status-badge status-' + Bug.status">{{Bug.status}}</span>
-            <span [style.color]="isOverdue(Bug) ? '#c62f35' : '#56627a'">Due: {{Bug.deadline ? Bug.deadline.toLocaleDateString() : 'No Deadline'}}</span>
-           </div>
-          </div>
+                        <div class="Bug-content">
+                            @if (Bug.description)
+                            {
+                            <p class="Bug-description">{{Bug.description}}</p>
+                            }
 
-          <div class="Bug-actions">
-           <button class="btn btn-danger" (click)="deleteBug(Bug.id)">Delete</button>
-          </div>
-         </div>
+                            <div class="Bug-meta">
+                                <span [class]="'category-tag category-' + Bug.category">{{Bug.category}}</span>
+                                <span [class]="'status-badge status-' + Bug.status">{{Bug.status}}</span>
+                                <span [style.color]="isOverdue(Bug) ? '#c62f35' : '#56627a'">Due: {{Bug.deadline ?
+                                    Bug.deadline.toLocaleDateString() : 'No Deadline'}}</span>
+                            </div>
+                        </div>
+
+                        <div class="Bug-actions">
+                            <button class="btn btn-danger" (click)="deleteBug(Bug.id)">Delete</button>
+                        </div>
+                    </div>
+                    }
+                    }
+                </div>
+            </section>
+            }
+        </div>
         }
-       }
-      </div>
-     </section>
-    }
-   </div>
-  }
-  @else
-  {
-   <div class="empty-state">
-    @if (filterStatus !== 'all' || filterSeverity !== 'all' || filterPriority !== 'all')
-    {
-     <div class="empty-state-title">No Bugs match your filters.</div>
-     <div class="empty-state-description">Try adjusting your filters or add a new Bug.</div>
-    }
-    @else
-    {
-     <div class="empty-state-title">No Bugs yet.</div>
-     <div class="empty-state-description">Add your first Bug to get started!</div>
-    }
-   </div>
-  }
- </div>
- <!-- Board ends -->
+        @else
+        {
+        <div class="empty-state">
+            @if (filterStatus !== 'all' || filterSeverity !== 'all' || filterPriority !== 'all')
+            {
+            <div class="empty-state-title">No Bugs match your filters.</div>
+            <div class="empty-state-description">Try adjusting your filters or add a new Bug.</div>
+            }
+            @else
+            {
+            <div class="empty-state-title">No Bugs yet.</div>
+            <div class="empty-state-description">Add your first Bug to get started!</div>
+            }
+        </div>
+        }
+    </div>
+    <!-- Board ends -->
 
- <!-- Productivity Score starts -->
- <div class="productivity-score">
-  <div class="score-label">Your Productivity Score</div>
-  <div class="score-value">{{getCompletionRate().toFixed(1)}}%</div>
-  <div class="score-label">Keep going!</div>
- </div>
- <!-- Productivity Score ends -->
+    <!-- Productivity Score starts -->
+    <div class="productivity-score">
+        <div class="score-label">Your Productivity Score</div>
+        <div class="score-value">{{getCompletionRate().toFixed(1)}}%</div>
+        <div class="score-label">Keep going!</div>
+    </div>
+    <!-- Productivity Score ends -->
 </div>
